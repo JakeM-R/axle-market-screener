@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Axle · European Market Screener</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg:       #F1F5F9;
+      --surface:  #FFFFFF;
+      --border:   #E2E8F0;
+      --text:     #0D1117;
+      --muted:    #64748B;
+      --muted2:   #94A3B8;
+      --red:      #E8412B;
+      --blue:     #38AEE8;
+      --amber:    #D97706;
+      --green:    #16A34A;
+      --row-h:    42px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { font-size: 14px; }
+
+    body {
+      background: var(--bg);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+
+    .page {
+      max-width: 880px;
+      margin: 0 auto;
+      padding: 0 28px;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    /* ── HEADER ── */
+    header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 20px 0 18px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .logo {
+      font-size: 18px;
+      font-weight: 900;
+      letter-spacing: -0.6px;
+      color: var(--text);
+      line-height: 1;
+    }
+
+    .hdivider {
+      width: 1px;
+      height: 14px;
+      background: var(--border);
+      flex-shrink: 0;
+    }
+
+    .header-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9.5px;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .header-updated {
+      margin-left: auto;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px;
+      color: var(--muted2);
+      letter-spacing: 0.05em;
+    }
+
+    /* ── HERO ── */
+    .hero {
+      padding: 28px 0 22px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .eyebrow {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9.5px;
+      font-weight: 500;
+      letter-spacing: 0.16em;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+
+    .hero-body {
+      display: flex;
+      align-items: flex-end;
+      gap: 0;
+    }
+
+    .hero-zone {
+      font-size: 60px;
+      font-weight: 900;
+      letter-spacing: -3px;
+      line-height: 1;
+      color: var(--text);
+    }
+
+    .hero-sep {
+      font-size: 36px;
+      font-weight: 300;
+      color: var(--muted2);
+      margin: 0 16px 4px;
+      line-height: 1;
+    }
+
+    .hero-number {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 52px;
+      font-weight: 400;
+      letter-spacing: -2px;
+      line-height: 1;
+      color: var(--text);
+    }
+
+    .hero-sub {
+      margin-left: 20px;
+      padding-bottom: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .hero-sub-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: 0.02em;
+    }
+
+    .hero-sub-unit {
+      font-size: 10.5px;
+      color: var(--muted2);
+    }
+
+    /* ── TABLE ── */
+    .table-section {
+      flex: 1;
+      padding-top: 4px;
+    }
+
+    .col-grid {
+      display: grid;
+      grid-template-columns: 26px 76px 1fr 88px 90px 68px;
+      column-gap: 14px;
+      align-items: center;
+    }
+
+    .table-head {
+      padding: 14px 10px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .table-head span {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 8.5px;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      color: var(--muted2);
+      text-transform: uppercase;
+    }
+
+    .th-right { text-align: right; }
+
+    .zone-row {
+      padding: 0 10px;
+      height: var(--row-h);
+      border-bottom: 1px solid var(--border);
+      transition: background 120ms;
+      cursor: default;
+    }
+
+    .zone-row:hover { background: var(--surface); }
+
+    .zone-row.benchmark-row {
+      opacity: 0.55;
+    }
+
+    .zone-row.has-error {
+      opacity: 0.3;
+    }
+
+    .col-rank {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      color: var(--muted2);
+    }
+
+    .col-zone {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .zone-code {
+      font-size: 12.5px;
+      font-weight: 700;
+      letter-spacing: -0.2px;
+      line-height: 1.2;
+    }
+
+    .zone-name {
+      font-size: 9.5px;
+      color: var(--muted2);
+      font-weight: 400;
+    }
+
+    .col-spacer { /* empty flex fill */ }
+
+    .col-median {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 500;
+      text-align: right;
+    }
+
+    .col-spark {
+      display: flex;
+      align-items: center;
+    }
+
+    .col-pct {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .pct-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .pct-val {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      font-weight: 500;
+    }
+
+    .pct-sfx {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 8.5px;
+      color: var(--muted2);
+    }
+
+    .bm-tag {
+      display: inline-block;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 7.5px;
+      letter-spacing: 0.1em;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      padding: 1px 4px;
+      color: var(--muted2);
+      text-transform: uppercase;
+      vertical-align: middle;
+      margin-top: 1px;
+    }
+
+    .err-msg {
+      font-size: 9px;
+      color: var(--muted2);
+      font-style: italic;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      padding: 14px 0 22px;
+      border-top: 1px solid var(--border);
+      margin-top: 6px;
+    }
+
+    .def-line {
+      font-size: 10.5px;
+      color: var(--muted);
+      line-height: 1.65;
+      max-width: 700px;
+    }
+
+    .def-line strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .def-line .disclaimer {
+      display: block;
+      margin-top: 3px;
+      color: var(--muted2);
+    }
+
+    /* ── LOADING ── */
+    .loading-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 32px 10px;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .spinner {
+      width: 14px;
+      height: 14px;
+      border: 2px solid var(--border);
+      border-top-color: var(--blue);
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .hero-loading {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--muted);
+      font-size: 12px;
+      padding: 4px 0;
+    }
+  </style>
+</head>
+<body>
+<div class="page">
+
+  <header>
+    <span class="logo">axle</span>
+    <div class="hdivider"></div>
+    <span class="header-tag">Market Screener</span>
+    <span class="header-updated" id="updated-time">—</span>
+  </header>
+
+  <section class="hero">
+    <p class="eyebrow">Market Opportunity &nbsp;·&nbsp; Europe &nbsp;·&nbsp; Day-Ahead Flexibility</p>
+    <div id="hero-body" class="hero-body">
+      <div class="hero-loading">
+        <div class="spinner"></div>
+        <span>Fetching 30 days across 16 zones…</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="table-section">
+    <div class="col-grid table-head">
+      <span>#</span>
+      <span>Zone</span>
+      <span></span>
+      <span class="th-right">30d Median</span>
+      <span>Trend</span>
+      <span>Today</span>
+    </div>
+    <div id="zone-list">
+      <div class="loading-row">
+        <div class="spinner"></div>
+        <span>Loading zone data…</span>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p class="def-line">
+      <strong>Spread</strong> = gap between the mean of the four cheapest and four most expensive hours in each day — the value of moving a kWh in time.
+      Ranked on 30-day median. Today's percentile is relative to that zone's own history, so a structurally good market and a temporarily good one don't get confused.
+      <span class="disclaimer">A screener, not an entry case — asset penetration, regulation, market structure and revenue modelling are out of scope.</span>
+    </p>
+  </footer>
+
+</div>
+
+<script>
+const ZONES = [
+  { id: 'DE-LU',    label: 'DE-LU',  name: 'Germany–Lux.'   },
+  { id: 'AT',       label: 'AT',     name: 'Austria'         },
+  { id: 'BE',       label: 'BE',     name: 'Belgium'         },
+  { id: 'CH',       label: 'CH',     name: 'Switzerland'     },
+  { id: 'CZ',       label: 'CZ',     name: 'Czech Rep.'      },
+  { id: 'DK1',      label: 'DK1',    name: 'Denmark 1'       },
+  { id: 'DK2',      label: 'DK2',    name: 'Denmark 2'       },
+  { id: 'FR',       label: 'FR',     name: 'France'          },
+  { id: 'HU',       label: 'HU',     name: 'Hungary'         },
+  { id: 'IT-North', label: 'IT-N',   name: 'Italy North'     },
+  { id: 'NL',       label: 'NL',     name: 'Netherlands'     },
+  { id: 'NO2',      label: 'NO2',    name: 'Norway 2'        },
+  { id: 'PL',       label: 'PL',     name: 'Poland'          },
+  { id: 'SE4',      label: 'SE4',    name: 'Sweden 4'        },
+  { id: 'SI',       label: 'SI',     name: 'Slovenia'        },
+  { id: 'GB',       label: 'GB',     name: 'Gr. Britain', benchmark: true },
+];
+
+const BASE = 'https://api.energy-charts.info/price';
+
+function fmtDate(d) {
+  return d.toISOString().split('T')[0];
+}
+
+async function fetchZone(zone, start, end) {
+  const url = `${BASE}?bzn=${encodeURIComponent(zone.id)}&start=${start}&end=${end}`;
+  const r = await fetch(url);
+  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  const data = await r.json();
+  if (!data.unix_seconds || !data.price) throw new Error('unexpected format');
+  return data;
+}
+
+function computeDailySpreads(data) {
+  const map = new Map();
+  const { unix_seconds, price } = data;
+
+  for (let i = 0; i < unix_seconds.length; i++) {
+    const p = price[i];
+    if (p == null || isNaN(p)) continue;
+    const d = new Date(unix_seconds[i] * 1000);
+    const key = `${d.getUTCFullYear()}-${String(d.getUTCMonth()+1).padStart(2,'0')}-${String(d.getUTCDate()).padStart(2,'0')}`;
+    if (!map.has(key)) map.set(key, []);
+    map.get(key).push(p);
+  }
+
+  const days = [];
+  for (const [date, prices] of [...map.entries()].sort()) {
+    if (prices.length < 8) continue;
+    const sorted = [...prices].sort((a,b) => a-b);
+    const cheap = sorted.slice(0,4).reduce((a,b)=>a+b,0) / 4;
+    const peak  = sorted.slice(-4).reduce((a,b)=>a+b,0) / 4;
+    days.push({ date, spread: peak - cheap });
+  }
+
+  return days.slice(-30); // last 30 complete days
+}
+
+function median(arr) {
+  if (!arr.length) return 0;
+  const s = [...arr].sort((a,b) => a-b);
+  const m = Math.floor(s.length / 2);
+  return s.length % 2 ? s[m] : (s[m-1] + s[m]) / 2;
+}
+
+function percentileOf(val, arr) {
+  if (!arr.length) return null;
+  const below = arr.filter(v => v < val).length;
+  return Math.round((below / arr.length) * 100);
+}
+
+function sparkSVG(spreads, w=90, h=24) {
+  if (!spreads || spreads.length < 2) return '<svg width="90" height="24"></svg>';
+  const min = Math.min(...spreads);
+  const max = Math.max(...spreads);
+  const rng = max - min || 1;
+  const pad = 2;
+
+  const pts = spreads.map((v, i) => {
+    const x = (i / (spreads.length - 1)) * (w - pad*2) + pad;
+    const y = (h - pad*2) - ((v - min) / rng) * (h - pad*2) + pad;
+    return `${x.toFixed(1)},${y.toFixed(1)}`;
+  }).join(' ');
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" fill="none" style="display:block">
+    <polyline points="${pts}" stroke="#38AEE8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>`;
+}
+
+function pctColor(pct) {
+  if (pct === null) return '#CBD5E1';
+  if (pct >= 75) return '#E8412B';
+  if (pct >= 50) return '#D97706';
+  return '#CBD5E1';
+}
+
+function pctSuffix(pct) {
+  if (pct === null) return '—';
+  if (pct === 1) return '1st';
+  if (pct === 2) return '2nd';
+  if (pct === 3) return '3rd';
+  return `${pct}th`;
+}
+
+function renderRow(zoneData, rank) {
+  const { zone, days, spreads, todaySpread, medianSpread, percentile, error } = zoneData;
+
+  const row = document.createElement('div');
+  row.className = 'col-grid zone-row' +
+    (zone.benchmark ? ' benchmark-row' : '') +
+    (error ? ' has-error' : '');
+
+  if (error) {
+    row.innerHTML = `
+      <span class="col-rank">${zone.benchmark ? '—' : rank}</span>
+      <div class="col-zone">
+        <span class="zone-code">${zone.label}</span>
+        <span class="zone-name">${zone.name}</span>
+      </div>
+      <span class="col-spacer"></span>
+      <span class="col-median err-msg">unavailable</span>
+      <span class="col-spark"></span>
+      <span class="col-pct"></span>
+    `;
+    return row;
+  }
+
+  const pct = percentile;
+  const dot = `<span class="pct-dot" style="background:${pctColor(pct)}"></span>`;
+  const pctLabel = pct !== null
+    ? `${dot}<span class="pct-val">${pctSuffix(pct)}</span>`
+    : `<span class="pct-val" style="color:var(--muted2)">—</span>`;
+
+  const benchTag = zone.benchmark ? '<span class="bm-tag">benchmark</span>' : '';
+
+  row.innerHTML = `
+    <span class="col-rank">${zone.benchmark ? '—' : rank}</span>
+    <div class="col-zone">
+      <span class="zone-code">${zone.label} ${benchTag}</span>
+      <span class="zone-name">${zone.name}</span>
+    </div>
+    <span class="col-spacer"></span>
+    <span class="col-median">€${medianSpread.toFixed(1)}</span>
+    <span class="col-spark">${sparkSVG(spreads)}</span>
+    <span class="col-pct">${pctLabel}</span>
+  `;
+  return row;
+}
+
+async function main() {
+  const now = new Date();
+  const end = fmtDate(now);
+  const startD = new Date(now);
+  startD.setDate(startD.getDate() - 32);
+  const start = fmtDate(startD);
+
+  const results = await Promise.allSettled(
+    ZONES.map(z => fetchZone(z, start, end))
+  );
+
+  const processed = ZONES.map((zone, i) => {
+    const r = results[i];
+    if (r.status === 'rejected') {
+      return { zone, error: true };
+    }
+    try {
+      const days = computeDailySpreads(r.value);
+      if (days.length < 5) return { zone, error: true };
+
+      const spreads = days.map(d => d.spread);
+      const todayEntry = days[days.length - 1];
+      const todaySpread = todayEntry.spread;
+      const history = spreads.slice(0, -1);
+      const medianSpread = median(spreads);
+      const percentile = history.length > 0 ? percentileOf(todaySpread, history) : null;
+
+      return { zone, days, spreads, todaySpread, todayDate: todayEntry.date, medianSpread, percentile, error: false };
+    } catch (e) {
+      return { zone, error: true };
+    }
+  });
+
+  // Split main zones and benchmark
+  const mainZones = processed.filter(d => !d.zone.benchmark);
+  const gbZone    = processed.find(d => d.zone.benchmark);
+
+  // Sort by median spread descending, errors last
+  mainZones.sort((a, b) => {
+    if (a.error && b.error) return 0;
+    if (a.error) return 1;
+    if (b.error) return -1;
+    return b.medianSpread - a.medianSpread;
+  });
+
+  // Hero — leading zone
+  const leader = mainZones.find(d => !d.error);
+  const heroEl = document.getElementById('hero-body');
+  if (leader) {
+    heroEl.innerHTML = `
+      <span class="hero-zone">${leader.zone.label}</span>
+      <span class="hero-sep">/</span>
+      <span class="hero-number">€${leader.medianSpread.toFixed(1)}</span>
+      <div class="hero-sub">
+        <span class="hero-sub-label">per MWh</span>
+        <span class="hero-sub-unit">30-day median capture spread</span>
+      </div>
+    `;
+  } else {
+    heroEl.innerHTML = `<span style="color:var(--muted);font-size:13px">No data available</span>`;
+  }
+
+  // Table
+  const listEl = document.getElementById('zone-list');
+  listEl.innerHTML = '';
+
+  let rank = 1;
+  for (const zd of mainZones) {
+    const row = renderRow(zd, zd.error ? '—' : rank);
+    listEl.appendChild(row);
+    if (!zd.error) rank++;
+  }
+
+  // GB benchmark at the bottom (divider)
+  if (gbZone) {
+    const div = document.createElement('div');
+    div.style.cssText = 'height:1px;background:var(--border);margin:4px 0;opacity:0.5';
+    listEl.appendChild(div);
+    listEl.appendChild(renderRow(gbZone, '—'));
+  }
+
+  // Timestamp
+  const todayDate = leader?.todayDate ?? fmtDate(new Date(Date.now() - 86400000));
+  document.getElementById('updated-time').textContent =
+    `Data to ${todayDate} · ${now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'UTC' })} UTC`;
+}
+
+main().catch(err => {
+  document.getElementById('hero-body').innerHTML =
+    `<span style="color:var(--muted);font-size:12px">Error loading data: ${err.message}</span>`;
+  document.getElementById('zone-list').innerHTML =
+    `<div style="padding:20px 10px;color:var(--muted);font-size:11px">${err.message}</div>`;
+});
+</script>
+</body>
+</html>
